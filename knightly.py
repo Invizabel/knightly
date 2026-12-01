@@ -1,72 +1,48 @@
-import argparse
-import re
-import json
-import sys
-import urllib.request
+import math
 
-# C Source Code Scanner
-def knightly(content):
-    out = {}
-    mal = {r"gets\s?\(": "fgets",
-           r"sprintf\s?\(": "snprintf",
-           r"strcpy\s?\(": "strlcpy"}
+class Knightly:
+    def one(self):
+        return 1
+    def e(self):
+        return self.eml(self.one(),self.one())
+    def eml(self,x,y):
+        return math.exp(x) - math.log(y)
+    def exp(self,x):
+        return self.eml(x,self.one())
+    def ln(self,x):
+        return self.eml(self.one(),self.eml(self.eml(self.one(),x),self.one()))
+    def sub(self,x,y):
+        return self.eml(self.ln(x),self.exp(y))
+    def zero(self):
+        return self.ln(self.one())
+    def pos(self,x):
+        return self.eml(self.one(),self.eml(self.eml(self.one(),self.eml(x,self.one())),self.one()))
+    def neg(self,x):
+        return 1
+    def add(self,x,y):
+        pass
 
-    for i, j in enumerate(content):
-        for key, value in mal.items():
-            if re.search(key, j):
-                flaw = key.split("\\")[0]
-                out.update({f"Line {i + 1}": {"Flaw": flaw, "Fix": value}})
 
-    return out
+k = Knightly()
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--filename", type = str)
-    parser.add_argument("--url", type = str)
-    parser.add_argument("--out", type = str)
-    args = parser.parse_args()
+a=3.5
+b=5
 
-    if args.filename and args.url:
-        print("Only one option allowed")
-        sys.exit()
-
-    elif not args.filename and not args.url:
-        print("Please choose one option (--filename=example.c or --url=http://example.com/hello.c)")
-        sys.exit()
-
-    elif args.filename:
-        content = []
-        with open(args.filename, "r") as file:
-            for line in file:
-                new_line = line.strip("\n")
-                content.append(new_line)
-
-        out = knightly(content)
-        if len(out) == 0:
-            print("Looks good")
-            if args.out:
-                with open(args.out, "w") as file:
-                    file.write(out)
-        else:
-            out = json.dumps(out, indent = 4)
-            print(out)
-            if args.out:
-                with open(args.out, "w") as file:
-                    file.write(out)
-
-    elif args.url:
-        request = urllib.request.Request(args.url)
-        content = urllib.request.urlopen(request, timeout=10).read().decode().split("\n")
-        
-        out = knightly(content)
-        if len(out) == 0:
-            print("Looks good")
-            if args.out:
-                with open(args.out, "w") as file:
-                    file.write(out)
-        else:
-            out = json.dumps(out, indent = 4)
-            print(out)
-            if args.out:
-                with open(args.out, "w") as file:
-                    file.write(out)
+t1 = k.one()
+print(t1)
+t2 = k.e()
+print(t2)
+t3 = k.eml(a,b)
+print(t3)
+t4 = k.exp(a)
+print(t4)
+t5 = k.ln(a)
+print(t5)
+t6 = k.sub(a,b)
+print(t6)
+t7 = k.zero()
+print(t7)
+t8 = k.pos(a)
+print(t8)
+t9 = k.neg(a)
+print(t9)
