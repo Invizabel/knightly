@@ -8,8 +8,8 @@ let start_y = 0;
 let end_x = 0;
 let end_y = 0;
 
-let angle_x = -15;
-let angle_y = 0;
+let angle_x = 180;
+let angle_y = 90;
 let angle_z = 0;
 let scale_x = 1;
 let scale_y = 1;
@@ -20,6 +20,48 @@ let translate_z = 0;
 
 let cube = [[1,1,1],[1,1,2],[1,2,1],[1,2,2],[2,1,1],[2,1,2],[2,2,1],[2,2,2]];
 let edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+
+let mini_map = [[[1,1,1,1],
+                 [1,1,1,1],
+                 [1,1,1,1],
+                 [1,1,1,1],
+                
+                 [1,1,1,1],
+                 [1,0,0,1],
+                 [1,0,0,1],
+                 [1,1,1,1],
+            
+                 [1,1,1,1],
+                 [1,0,0,1],
+                 [1,0,0,1],
+                 [1,1,1,1]]];
+
+
+let generate_cubes = [];
+let generate_edges = [];
+for (let i = 0; i < mini_map.length; i++)
+{
+    for (let j = 0; j < mini_map[i].length; j++)
+    {
+        for (let k = 0; k < mini_map[i][j].length; k++)
+        {
+            if (mini_map[i][j][k] == 1)
+            {
+                for (let c = 0; c < cube.length; c++)
+                {
+                    generate_cubes.push([cube[c][0]+i+1,cube[c][1]+j+1,cube[c][2]+k+1]);
+                }
+                
+                for (let e = 0; e < edges.length; e++)
+                {
+                    generate_edges.push([edges[e][0] + generate_cubes.length - 8, edges[e][1] + generate_cubes.length - 8]);
+                }
+            }
+        }
+    }
+}
+
+console.log(generate_cubes.length);
 
 function mean(data)
 {
@@ -114,23 +156,20 @@ function project(x,y,z,focal_distance)
 
 function draw(focal_distance)
 {
-    let temp_cube = affine(cube);
+    let temp_cube = affine(generate_cubes);
     let start_projected = [];
     let end_projected = [];
 
-    for (let i = 0; i < edges.length; i++)
+    for (let i = 0; i < generate_edges.length; i++)
     {
-        let start = temp_cube[edges[i][0]];
-        let end = temp_cube[edges[i][1]];
+        let start = temp_cube[generate_edges[i][0]];
+        let end = temp_cube[generate_edges[i][1]];
     
         let start_point = project(start[0], start[1], start[2], focal_distance);
         let end_point = project(end[0], end[1], end[2], focal_distance);
 
-        if (start_point[0] !== -1 && end_point[0] !== -1)
-        {
-            start_projected.push(start_point);
-            end_projected.push(end_point);
-        }
+        start_projected.push(start_point);
+        end_projected.push(end_point);
     }
     
     return [start_projected, end_projected]
@@ -145,25 +184,22 @@ function main()
 
     let projected = draw(focal_distance);
     
-    if (projected[0] !== -1)
+    for (let i = 0; i < projected[0].length; i++)
     {
-        for (let i = 0; i < projected[0].length; i++)
-        {
-            let start_projected = projected[0];
-            let end_projected = projected[1];
-            
-            start_x = start_projected[i][0];
-            start_y = start_projected[i][1];
-            end_x = end_projected[i][0];
-            end_y = end_projected[i][1];
+        let start_projected = projected[0];
+        let end_projected = projected[1];
+        
+        start_x = start_projected[i][0];
+        start_y = start_projected[i][1];
+        end_x = end_projected[i][0];
+        end_y = end_projected[i][1];
 
-            context.beginPath();
-            context.moveTo(start_x, start_y);
-            context.lineTo(end_x, end_y);
-            context.stroke();
-        }
+        context.beginPath();
+        context.moveTo(start_x, start_y);
+        context.lineTo(end_x, end_y);
+        context.stroke();
     }
-    
+
     requestAnimationFrame(main);
 }
 
